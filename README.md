@@ -67,6 +67,8 @@ The sequences are intentionally educational rather than exhaustive. A real clust
 
 The Vite base path is `/k8s-visualizer/`. The Pages workflow builds and deploys `dist` from `main` or the feature branch used for the initial publication.
 
+The Pages build sets `ONNXRUNTIME_NODE_INSTALL_CUDA=skip` during dependency installation: it publishes the pre-generated recordings and does not need GPU inference binaries. CPU audio generation remains available.
+
 ## Screenshots
 
 - [Desktop trace](docs/screenshots/kubernetes-desktop.png)
