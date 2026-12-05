@@ -1,0 +1,168 @@
+{
+  "model": "onnx-community/Kokoro-82M-v1.0-ONNX",
+  "voice": "af_heart",
+  "speed": 0.94,
+  "dtype": "q8",
+  "flows": {
+    "cluster-architecture": [
+      {
+        "text": "Step 1 of 11 in Cluster architecture. Declare a desired object. kubectl communicates with kube-apiserver. kubectl translates the manifest into a Kubernetes API request and sends it to kube-apiserver. kubectl is a client. It does not create containers itself, and it does not bypass the API to update controllers or nodes. The control signal is POST Deployment, using HTTPS / JSON. Watch for apiVersion , kind , metadata , spec. The expected result is Deployment request accepted by the API. Checkpoint: Intent enters the cluster.",
+        "file": "cluster-architecture-1-8c42c367d8f82308.mp3"
+      },
+      {
+        "text": "Step 2 of 11 in Cluster architecture. Authenticate, authorize, admit. kube-apiserver communicates with etcd. The API server processes the request and, if valid and admitted, persists the object in the cluster store. Admission can mutate or reject an object. After validation and persistence, other control-plane clients can observe the new resource version. The control signal is persist object, using gRPC. Watch for authentication , authorization , admission , validation. The expected result is One durable API object, not a running Pod yet. Checkpoint: Desired state is durable.",
+        "file": "cluster-architecture-2-3d83ee67a272ecc6.mp3"
+      },
+      {
+        "text": "Step 3 of 11 in Cluster architecture. Controller observes the watch stream. kube-apiserver communicates with kube-controller-manager. A built-in controller receives the new object from the API server watch stream. Controllers are control loops. They compare the desired state they observe with the objects they are responsible for managing. The control signal is ADDED Deployment, using watch / JSON. Watch for spec.replicas=3 , generation=1. The expected result is Deployment controller enqueues reconciliation. Checkpoint: Observation enters a control loop.",
+        "file": "cluster-architecture-3-b98e273d20d3fd9b.mp3"
+      },
+      {
+        "text": "Step 4 of 11 in Cluster architecture. Controller reconciles child state. kube-controller-manager communicates with kube-apiserver. The controller writes child resources that move observed state toward the desired replica count. A Deployment controller manages ReplicaSets. The ReplicaSet controller then manages the Pods that a Deployment needs. The control signal is CREATE child resources, using HTTPS / JSON. Watch for replicas: 3 desired , 0 ready. The expected result is Child objects exist with ownerReferences. Checkpoint: Control loop closes through the API.",
+        "file": "cluster-architecture-4-d19a45fbb799d1a9.mp3"
+      },
+      {
+        "text": "Step 5 of 11 in Cluster architecture. Scheduler watches unscheduled Pods. kube-apiserver communicates with kube-scheduler. kube-scheduler receives Pods whose spec has no assigned node. Scheduling happens once for a Pod. Filtering and scoring consider resources, constraints, affinity, data locality, and policy. The control signal is ADDED Pod, using watch / JSON. Watch for Pending , scheduling queue , filters , scores. The expected result is Feasible nodes are ranked. Checkpoint: Placement is still undecided.",
+        "file": "cluster-architecture-5-43a1ebba99b7d317.mp3"
+      },
+      {
+        "text": "Step 6 of 11 in Cluster architecture. Bind the selected Node. kube-scheduler communicates with kube-apiserver. The scheduler writes its selected node assignment back to the API server. The Node is chosen by the scheduler; the scheduler does not start the container process. The control signal is POST binding, using HTTPS / JSON. Watch for nodeName , nominatedNodeName , scheduling gates. The expected result is pod.spec.nodeName becomes worker-a. Checkpoint: Placement becomes desired state.",
+        "file": "cluster-architecture-6-698707c9d84fcb4d.mp3"
+      },
+      {
+        "text": "Step 7 of 11 in Cluster architecture. Kubelet discovers assigned Pods. kube-apiserver communicates with kubelet. The kubelet sees the Pod assignment for its Node and begins local reconciliation. The kubelet prepares volumes and sandbox networking, pulls images, and drives its runtime using the CRI. The control signal is watch PodSpec, using watch / JSON. Watch for Pod UID , containers , volumes , probes. The expected result is Local sandbox and container work begins. Checkpoint: Desired object reaches a node.",
+        "file": "cluster-architecture-7-1f465c50a12d6130.mp3"
+      },
+      {
+        "text": "Step 8 of 11 in Cluster architecture. Runtime starts the container. kubelet communicates with Container runtime. A CRI-compatible runtime creates the sandbox and starts the declared containers. containerd, CRI-O, or another CRI implementation owns process execution. Kubernetes owns the desired Pod object. The control signal is RunPodSandbox + CreateContainer, using CRI / gRPC. Watch for image , sandbox , mounts , restart policy. The expected result is Container processes are running. Checkpoint: Intent becomes compute.",
+        "file": "cluster-architecture-8-f1cbe315eb5bba60.mp3"
+      },
+      {
+        "text": "Step 9 of 11 in Cluster architecture. Runtime result appears in Pod status. kubelet communicates with kube-apiserver. The kubelet reports the observed state and condition transitions for the Pod. Spec is desired state and status is observed state. Containers can be running while readiness remains false. The control signal is PATCH Pod status, using HTTPS / JSON. Watch for phase , containerStatuses , conditions. The expected result is Controllers and clients see current state. Checkpoint: Observation returns to the control plane.",
+        "file": "cluster-architecture-9-3c4109f6d8b86d90.mp3"
+      },
+      {
+        "text": "Step 10 of 11 in Cluster architecture. Service dataplane prepares routing. kube-apiserver communicates with Service proxy / dataplane. Service-capable networking observes stable service endpoints and programs local forwarding rules. A cluster can use kube-proxy or an eBPF/CNI dataplane. The concrete implementation varies while the Service API remains stable. The control signal is watch Service + EndpointSlice, using watch / rules. Watch for ports , protocol , endpoints , readiness. The expected result is Traffic can find a current backend. Checkpoint: Stable network identity maps to Pods.",
+        "file": "cluster-architecture-10-a786a6c6bcc7c0d3.mp3"
+      },
+      {
+        "text": "Step 11 of 11 in Cluster architecture. Request reaches the workload. Service proxy / dataplane communicates with Pod. The Service dataplane sends traffic to a ready backend Pod IP and application port. Pods remain ephemeral. Service discovery and endpoint updates let clients avoid knowing each replica's address. The control signal is DNAT + route, using TCP / UDP / SCTP. Watch for endpoint readiness , source/destination. The expected result is The selected Pod handles the request. Checkpoint: The loop is usable by clients.",
+        "file": "cluster-architecture-11-c6a856314042e32b.mp3"
+      }
+    ],
+    "deployment-rollout": [
+      {
+        "text": "Step 1 of 10 in Deployment rollout. Change the desired Pod template. kubectl apply communicates with kube-apiserver. An updated container image changes the Deployment's Pod template and starts a new rollout. Scaling a Deployment does not require a new rollout. A rollout is triggered by changing spec.template. The control signal is PATCH Deployment, using HTTPS / YAML to JSON. Watch for spec.template.spec.containers[].image. The expected result is Deployment generation advances. Checkpoint: New desired revision.",
+        "file": "deployment-rollout-1-538b6f59c05c3799.mp3"
+      },
+      {
+        "text": "Step 2 of 10 in Deployment rollout. Store the Deployment revision. kube-apiserver communicates with etcd. The API server persists the updated Deployment as a new resource version. The Deployment exists as desired state. No controller creates a Pod by reaching directly into a node. The control signal is commit apps/v1 Deployment, using gRPC. Watch for template hash , generation , managedFields. The expected result is A durable new template is visible. Checkpoint: Template persisted.",
+        "file": "deployment-rollout-2-5d97b52207f684d1.mp3"
+      },
+      {
+        "text": "Step 3 of 10 in Deployment rollout. Deployment controller detects drift. kube-apiserver communicates with Deployment. The Deployment controller compares the new template with current ReplicaSets and rollout limits. It selects an existing ReplicaSet with the same Pod template or asks for a new one. The control signal is MODIFIED Deployment, using watch / JSON. Watch for maxSurge , maxUnavailable , progressDeadlineSeconds. The expected result is A rollout plan is calculated. Checkpoint: Controller computes a delta.",
+        "file": "deployment-rollout-3-4eb7e277a06ea6a3.mp3"
+      },
+      {
+        "text": "Step 4 of 10 in Deployment rollout. Create a new ReplicaSet. Deployment communicates with ReplicaSet · v2. The Deployment controller creates a new ReplicaSet keyed to the updated Pod template hash. The old ReplicaSet is retained during and after rollout so a rollback can scale an earlier revision back up. The control signal is CREATE ReplicaSet , hash c6f8, using API write. Watch for pod-template-hash , ownerReference , revision. The expected result is New ReplicaSet exists at 0 replicas. Checkpoint: New ownership branch appears.",
+        "file": "deployment-rollout-4-444dfb046a9e8508.mp3"
+      },
+      {
+        "text": "Step 5 of 10 in Deployment rollout. ReplicaSet controller creates Pods. ReplicaSet · v2 communicates with kube-scheduler. The ReplicaSet controller scales the new revision within surge and availability limits. Pods created by the new ReplicaSet enter the scheduler queue without a node assignment. The control signal is CREATE Pod v2, using API watch + write. Watch for desired , current , ready , available. The expected result is A replacement Pod is pending. Checkpoint: Replacement capacity begins.",
+        "file": "deployment-rollout-5-06ef071e77a4a653.mp3"
+      },
+      {
+        "text": "Step 6 of 10 in Deployment rollout. Scheduler binds each new Pod. kube-scheduler communicates with kubelet. Each pending v2 Pod is placed on a feasible Node; its kubelet then observes the assignment. A Pod is scheduled once. If it is replaced, the replacement is a different Pod UID and can land on another Node. The control signal is POST binding, using API object. Watch for requests , affinity , taints , topology. The expected result is Node assignment becomes desired state. Checkpoint: Pod placement recorded.",
+        "file": "deployment-rollout-6-5343927f81f1ba3e.mp3"
+      },
+      {
+        "text": "Step 7 of 10 in Deployment rollout. Kubelet starts the v2 container. kubelet communicates with Pod · v2. The node reconciles the assigned Pod: networking, volumes, image pull, then containers. Running and Ready are different conditions. A startup or readiness probe can keep a Pod out of Service endpoints. The control signal is Pull + start v2, using CRI / gRPC. Watch for container state , restart count , probe status. The expected result is Pod phase Running; readiness pending. Checkpoint: New revision is executing.",
+        "file": "deployment-rollout-7-4c9c6eaf60ae96c5.mp3"
+      },
+      {
+        "text": "Step 8 of 10 in Deployment rollout. Readiness unlocks capacity. Pod · v2 communicates with Deployment. The kubelet reports readiness; the new ReplicaSet and Deployment reflect the available replica. After the new replica is available, the controller may scale the old ReplicaSet down while continuing the rolling update. The control signal is Ready=True via Pod status, using API + controller watch. Watch for Ready , availableReplicas , updatedReplicas. The expected result is At least maxUnavailable availability is preserved. Checkpoint: Capacity is safe to transition.",
+        "file": "deployment-rollout-8-426215f52a4eb197.mp3"
+      },
+      {
+        "text": "Step 9 of 10 in Deployment rollout. Scale down the old revision. Deployment communicates with ReplicaSet · v1. The rollout controller decreases the old ReplicaSet as new replicas become available. The rollout completes when the new ReplicaSet provides the desired number of updated, ready, and available replicas. The control signal is PATCH old ReplicaSet, using API write. Watch for available=3 , unavailable=0 , complete=True. The expected result is All requests can be served by v2. Checkpoint: Rollout converges.",
+        "file": "deployment-rollout-9-3eb4948e82b80617.mp3"
+      },
+      {
+        "text": "Step 10 of 10 in Deployment rollout. Publish rollout status. Deployment communicates with kubectl apply. The Deployment status reaches the client, showing that the new revision has converged. A successful status is a control-loop observation—not a separate imperative deployment engine finishing a script. The control signal is Deployment condition update, using watch / CLI output. Watch for observedGeneration , updatedReplicas , availableReplicas. The expected result is 3 / 3 replicas updated and available. Checkpoint: Desired equals observed.",
+        "file": "deployment-rollout-10-471ddfc4e7e5600e.mp3"
+      }
+    ],
+    "pod-recovery": [
+      {
+        "text": "Step 1 of 9 in Pod lifecycle & recovery. Pending: accepted, not ready. Deployment communicates with ReplicaSet. A controller creates a Pod API object. Pending can mean unscheduled, image pulling, or local setup. Pending is a Pod phase, not a diagnosis. Scheduling gates, image pulls, volumes, and sandbox setup can all occur before Running. The control signal is desired replicas = 3, using controller reconciliation. Watch for phase , scheduled condition , container state. The expected result is The Pod has been accepted by the cluster. Checkpoint: Accepted into cluster state.",
+        "file": "pod-recovery-1-a27e39a32543ab05.mp3"
+      },
+      {
+        "text": "Step 2 of 9 in Pod lifecycle & recovery. Binding chooses node-a once. ReplicaSet communicates with kube-scheduler. The scheduler filters and scores Nodes, then binds this specific Pod UID to node-a. A Pod is scheduled only once. Its nodeName does not move to another Node; a replacement Pod receives a new UID. The control signal is CREATE unscheduled Pod, using API watch. Watch for spec.nodeName , conditions , nominatedNodeName. The expected result is Pod now carries nodeName: node-a. Checkpoint: One-time placement.",
+        "file": "pod-recovery-2-95b8bab147bf10c7.mp3"
+      },
+      {
+        "text": "Step 3 of 9 in Pod lifecycle & recovery. Kubelet moves it toward Running. kube-scheduler communicates with kubelet · node-a. Kubelet on node-a prepares storage and networking, then starts the declared containers through the runtime. Running means at least one primary container is running or restarting. It does not mean the application is ready for traffic. The control signal is watch assigned PodSpec, using API watch. Watch for init containers , app containers , image pull. The expected result is At least one container is running. Checkpoint: Compute has started.",
+        "file": "pod-recovery-3-ae24093e4c25308c.mp3"
+      },
+      {
+        "text": "Step 4 of 9 in Pod lifecycle & recovery. Running is not the same as Ready. kubelet · node-a communicates with Pod · UID 41aa. A readiness probe can keep a running Pod out of Service endpoints until the application accepts traffic. Liveness asks whether the process should be restarted; readiness asks whether traffic should be sent; startup probes protect slow initialization. The control signal is probe + status loop, using local checks + API status. Watch for readiness gates , probe timing , conditions. The expected result is Ready condition becomes True. Checkpoint: Application is serveable.",
+        "file": "pod-recovery-4-9e8db66de8786709.mp3"
+      },
+      {
+        "text": "Step 5 of 9 in Pod lifecycle & recovery. Container crashes; kubelet retries locally. Pod · UID 41aa communicates with runtime · node-a. The kubelet observes a failed container and may restart that container inside the same Pod sandbox. Repeated starts use exponential backoff. The Pod and UID can remain unchanged while container restartCount increases. The control signal is restart container, using CRI / gRPC. Watch for lastState.terminated , restartPolicy , backoff. The expected result is Container restarts with Pod UID 41aa. Checkpoint: Container-level recovery.",
+        "file": "pod-recovery-5-160dcc7970afc75d.mp3"
+      },
+      {
+        "text": "Step 6 of 9 in Pod lifecycle & recovery. Node heartbeat disappears. kubelet · node-a communicates with kube-apiserver. The node controller observes missing Node status and eventually marks the Pods for removal. Pod phase and Node condition are not instant truth. Timeouts and cluster policy determine how quickly an unreachable node is treated as unhealthy. The control signal is lease not renewed, using control-plane observation. Watch for Node lease , Ready condition , taints , tolerations. The expected result is Pod on node-a becomes unhealthy. Checkpoint: Node-level failure.",
+        "file": "pod-recovery-6-fa0b47128f6a900c.mp3"
+      },
+      {
+        "text": "Step 7 of 9 in Pod lifecycle & recovery. Controller detects a replica deficit. kube-apiserver communicates with ReplicaSet. The ReplicaSet controller sees fewer usable Pods than the desired count and creates a replacement. The old Pod is deleted or terminates. It is not moved between Nodes with the same identity. The control signal is Pod deletion observed, using watch / JSON. Watch for ownerReference , desired , current , available. The expected result is A new Pod UID is created. Checkpoint: Controller restores redundancy.",
+        "file": "pod-recovery-7-9e7c8c354468422b.mp3"
+      },
+      {
+        "text": "Step 8 of 9 in Pod lifecycle & recovery. Replacement starts on node-b. kube-scheduler communicates with kubelet · node-b. The scheduler chooses a currently feasible Node, and kubelet on node-b starts the replacement Pod. The new Pod can share the same workload manifest and even the same generated name, but its UID is different. The control signal is bind Pod UID 92fc, using API object. Watch for new UID , Ready condition , available replicas. The expected result is Replacement reaches Running / Ready. Checkpoint: Workload is self-healed.",
+        "file": "pod-recovery-8-e3863e3071211ca2.mp3"
+      },
+      {
+        "text": "Step 9 of 9 in Pod lifecycle & recovery. ReplicaSet converges again. kubelet · node-b communicates with Pod · UID 92fc. The replacement serves traffic and restores the desired replica count. The higher-level desired state survived the disposable Pod instance; Kubernetes did not resurrect the old UID elsewhere. The control signal is Ready=True, using Pod status. Watch for availableReplicas , Ready , EndpointSlice. The expected result is Observed state matches desired state. Checkpoint: Availability restored.",
+        "file": "pod-recovery-9-4863e2eaf2054f0c.mp3"
+      }
+    ],
+    "service-traffic": [
+      {
+        "text": "Step 1 of 8 in Service request path. Create a stable Service endpoint. Service communicates with kube-apiserver. A Service declares a selector, Service port, and target Pod port without requiring stable Pod addresses. Pods selected by the Service can scale, roll, or be replaced while clients keep the same Service name and virtual IP. The control signal is POST Service, using HTTPS / JSON. Watch for selector , port , targetPort , clusterIP. The expected result is A ClusterIP is allocated. Checkpoint: Stable API abstraction exists.",
+        "file": "service-traffic-1-55cbf5a0565012fe.mp3"
+      },
+      {
+        "text": "Step 2 of 8 in Service request path. Endpoint controller watches Pods. kube-apiserver communicates with EndpointSlice controller. The EndpointSlice controller observes matching Pods and their readiness conditions. Matching labels select the set. Readiness determines whether a backend is eligible for normal Service traffic. The control signal is watch Pod + Service labels, using watch / JSON. Watch for labels , Ready , serving , terminating. The expected result is Ready matching backends are identified. Checkpoint: Desired endpoint set is known.",
+        "file": "service-traffic-2-dcee18cf3c34f81a.mp3"
+      },
+      {
+        "text": "Step 3 of 8 in Service request path. EndpointSlices publish backend data. EndpointSlice controller communicates with EndpointSlice. The controller records Pod addresses, target ports, and endpoint readiness in EndpointSlices. The Service API and discovery data are control-plane resources. Data-plane packet handling still comes from networking software on the Nodes. The control signal is CREATE / PATCH EndpointSlice, using API object. Watch for addresses , ports , conditions.ready , targetRef. The expected result is Dataplane clients can watch backend updates. Checkpoint: Current backend inventory exists.",
+        "file": "service-traffic-3-3c98f9bd5ac481b5.mp3"
+      },
+      {
+        "text": "Step 4 of 8 in Service request path. Client resolves the Service name. Client Pod communicates with CoreDNS. A client Pod asks cluster DNS for the Service hostname. The fully qualified form is service.namespace.svc.cluster-domain. DNS points clients to the Service's cluster address, not changing Pod IPs. The control signal is A / AAAA web.default.svc, using DNS / UDP or TCP. Watch for search domains , Service namespace , address family. The expected result is 10.96.45.12 is returned. Checkpoint: Name resolves to stable address.",
+        "file": "service-traffic-4-cfa8bcb4b96c75f9.mp3"
+      },
+      {
+        "text": "Step 5 of 8 in Service request path. Dataplane observes Service endpoints. EndpointSlice communicates with Service proxy / dataplane. The cluster's Service dataplane watches EndpointSlices and programs mapping rules. kube-proxy may implement this with iptables, IPVS, or nftables; some CNI integrations implement equivalent behavior with eBPF. The control signal is sync virtual IP rules, using watch / programming. Watch for protocol , ports , endpoint groups , external policies. The expected result is Current routing rules are installed. Checkpoint: Forwarding path is programmed.",
+        "file": "service-traffic-5-8f73504163e2abee.mp3"
+      },
+      {
+        "text": "Step 6 of 8 in Service request path. Client opens the Service address. Client Pod communicates with Service proxy / dataplane. Traffic to the virtual Service IP is intercepted by the node's Service implementation. The destination is selected from current ready endpoints according to the dataplane implementation and session-affinity policy. The control signal is connect 10.96.45.12:80, using TCP SYN. Watch for source NAT , conntrack , session affinity. The expected result is One ready backend is chosen. Checkpoint: Stable address becomes concrete route.",
+        "file": "service-traffic-6-e753443d5d7037b1.mp3"
+      },
+      {
+        "text": "Step 7 of 8 in Service request path. Forward to a ready Pod. Service proxy / dataplane communicates with Pod · 10.244.2.18. The dataplane forwards the packet to a Pod IP and the Service targetPort. The Pod remains responsible for handling the application protocol. Network policy or another control can still permit or deny the flow. The control signal is route to endpoint, using Pod network / TCP. Watch for Pod IP , targetPort , network policy , health. The expected result is The selected Pod receives the request. Checkpoint: Request reaches workload.",
+        "file": "service-traffic-7-c27db5af0609a390.mp3"
+      },
+      {
+        "text": "Step 8 of 8 in Service request path. Readiness changes the endpoint set. Pod · 10.244.1.9 communicates with EndpointSlice. If a Pod becomes unready, EndpointSlices update and the dataplane stops using it for normal Service traffic. An unready Pod can still be running. Readiness controls traffic eligibility, while liveness can cause the kubelet to restart a container. The control signal is Ready=False, using Pod status + EndpointSlice update. Watch for readiness probe , endpoint conditions , update latency. The expected result is Only healthy endpoints remain selectable. Checkpoint: Discovery follows observed health.",
+        "file": "service-traffic-8-27d6ab791f9f33f7.mp3"
+      }
+    ]
+  }
+}

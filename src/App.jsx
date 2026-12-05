@@ -890,6 +890,7 @@ function CopyButton({ value, label = "Copy" }) {
 function NarrationControls({ flow, activeStep, narration }) {
   const labels = {
     idle: "Ready — narration starts only when selected",
+    loading: "Loading step audio — Kokoro-82M v1.0",
     speaking: `Speaking step ${String(activeStep + 1).padStart(2, "0")} of ${String(
       flow.steps.length,
     ).padStart(2, "0")}`,
@@ -898,8 +899,9 @@ function NarrationControls({ flow, activeStep, narration }) {
     error: narration.error,
     unsupported: "Voice narration is unavailable in this browser",
   };
+  const audioPlaying = narration.status === "speaking" || narration.status === "loading";
   const primaryLabel =
-    narration.status === "speaking"
+    audioPlaying
       ? "Pause narration"
       : narration.status === "paused"
         ? "Resume narration"
@@ -920,19 +922,19 @@ function NarrationControls({ flow, activeStep, narration }) {
         <div>
           <span className="eyebrow">VOICE GUIDE</span>
           <strong>Listen to step {String(activeStep + 1).padStart(2, "0")}</strong>
-          <small>{flow.steps[activeStep].title}</small>
+          <small>Kokoro-82M v1.0 · English · {flow.steps[activeStep].title}</small>
         </div>
       </div>
 
       <div className="narration-actions">
         <button
-          className={`narration-primary ${narration.status === "speaking" ? "playing" : ""}`}
+          className={`narration-primary ${audioPlaying ? "playing" : ""}`}
           type="button"
           onClick={narration.toggle}
           disabled={!narration.supported}
           aria-label={primaryLabel}
         >
-          {narration.status === "speaking" ? (
+          {audioPlaying ? (
             <Pause size={14} fill="currentColor" />
           ) : (
             <Play size={14} fill="currentColor" />

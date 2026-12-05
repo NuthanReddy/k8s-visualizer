@@ -13,7 +13,15 @@ An interactive, static learning tool for tracing Kubernetes architecture and wor
 
 Every flow includes topology and sequence views, a manifest view, step-by-step playback, a component inspector, jumpable scenarios, a searchable component atlas, and an event log. Steps link to the official Kubernetes documentation they explain.
 
-Each step also has browser-native voice narration. Audio begins only after the user selects **Play narration**; pause, resume, stop, and a readable transcript are provided. Once started, narration follows newly selected steps while cancelling the prior utterance first. Browsers without Speech Synthesis show the complete transcript as a visible fallback.
+Each step has pre-generated English narration from **Kokoro-82M v1.0**, using the American English `af_heart` voice. Visitors download only the selected step's MP3, not a model, and no text is sent to a speech service. Audio begins only after the user selects **Play narration**; pause, resume, stop, and a readable transcript are provided. Once started, narration follows newly selected steps while cancelling the prior audio first. Guided playback waits for loading and speech to finish. Browsers without audio playback show the transcript as a fallback; loading and permission failures are reported explicitly.
+
+## Regenerating narration
+
+Install [FFmpeg](https://ffmpeg.org/download.html) and put `ffmpeg` on PATH, then run `npm run narration:generate` after installing the development dependencies. The generator downloads the [v1.0 ONNX model](https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX) once and synthesizes locally on the CPU with `q8` weights. It generates all steps without truncating long transcripts and writes compressed MP3s under `public/narration/` and a matching `src/narrationAssets.json`. Include both in the same change when editing step text or pronunciation rules. Existing content-matched audio is reused; model weights are not shipped with the site.
+
+Pronunciations are controlled with IPA overrides in `scripts/pronunciations.mjs`, separate from the unchanged transcript and command spelling. Kubernetes uses **koo-ber-NET-eez**, kubectl uses **cube control**, kubelet uses **cube-let**, and etcd uses **ET-see-dee**. Compound resource names are separated into spoken words, and networking/API initialisms are spelled out. English usage varies for Kubernetes and kubectl; these are consistent narration choices, not claims that alternatives are incorrect.
+
+Research references: [English Kubernetes and kubectl pronunciation variants](https://speaktechenglish.com/how-to-pronounce-kubernetes/), [etcd's official pronunciation](https://etcd.io/docs/v3.5/faq/#how-do-you-pronounce-etcd), and [Kokoro's English generation documentation](https://github.com/hexgrad/kokoro/blob/main/kokoro.js/README.md). Kokoro's weights and inference library are Apache-2.0 licensed; see the [model card](https://huggingface.co/hexgrad/Kokoro-82M) for training-data attribution.
 
 ## Local development
 
