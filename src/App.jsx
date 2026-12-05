@@ -32,9 +32,12 @@ import {
   Search,
   Server,
   Shuffle,
+  Square,
   StepForward,
   Sun,
   Terminal,
+  Volume2,
+  VolumeX,
   X,
 } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -46,6 +49,7 @@ import {
   officialSources,
   scenarios,
 } from "./data.js";
+import { useNarration } from "./useNarration.js";
 
 const iconMap = {
   terminal: Terminal,
@@ -883,6 +887,90 @@ function CopyButton({ value, label = "Copy" }) {
   );
 }
 
+function NarrationControls({ flow, activeStep, narration }) {
+  const labels = {
+    idle: "Ready — narration starts only when selected",
+    speaking: `Speaking step ${String(activeStep + 1).padStart(2, "0")} of ${String(
+      flow.steps.length,
+    ).padStart(2, "0")}`,
+    paused: `Paused on step ${String(activeStep + 1).padStart(2, "0")}`,
+    complete: "Step complete — voice guide will follow the next selected event",
+    error: narration.error,
+    unsupported: "Voice narration is unavailable in this browser",
+  };
+  const primaryLabel =
+    narration.status === "speaking"
+      ? "Pause narration"
+      : narration.status === "paused"
+        ? "Resume narration"
+        : narration.status === "complete"
+          ? "Replay step"
+          : "Play narration";
+
+  return (
+    <section
+      className={`narration-panel ${narration.sessionActive ? "session-active" : ""}`}
+      aria-label="Voice-over controls"
+      data-narration-status={narration.status}
+    >
+      <div className="narration-heading">
+        <span className="narration-icon">
+          {narration.supported ? <Volume2 size={18} /> : <VolumeX size={18} />}
+        </span>
+        <div>
+          <span className="eyebrow">VOICE GUIDE</span>
+          <strong>Listen to step {String(activeStep + 1).padStart(2, "0")}</strong>
+          <small>{flow.steps[activeStep].title}</small>
+        </div>
+      </div>
+
+      <div className="narration-actions">
+        <button
+          className={`narration-primary ${narration.status === "speaking" ? "playing" : ""}`}
+          type="button"
+          onClick={narration.toggle}
+          disabled={!narration.supported}
+          aria-label={primaryLabel}
+        >
+          {narration.status === "speaking" ? (
+            <Pause size={14} fill="currentColor" />
+          ) : (
+            <Play size={14} fill="currentColor" />
+          )}
+          <span>{primaryLabel}</span>
+        </button>
+        <button
+          className="narration-stop"
+          type="button"
+          onClick={narration.stop}
+          disabled={!narration.sessionActive}
+          aria-label="Stop narration"
+        >
+          <Square size={12} fill="currentColor" />
+          Stop
+        </button>
+      </div>
+
+      <div className={`narration-status ${narration.status}`} aria-live="polite">
+        <span className="narration-status-dot" />
+        {labels[narration.status]}
+      </div>
+
+      {narration.supported ? (
+        <details className="narration-transcript">
+          <summary>Read narration transcript</summary>
+          <p>{narration.text}</p>
+        </details>
+      ) : (
+        <div className="narration-fallback" role="status">
+          <strong>Readable fallback</strong>
+          <p>{narration.text}</p>
+        </div>
+      )}
+    </section>
+  );
+}
+
 function Inspector({
   flow,
   activeStep,
@@ -1332,6 +1420,7 @@ export default function App() {
   const [inspectorTab, setInspectorTab] = useState("step");
 
   const flow = getFlow(flowId);
+  const narration = useNarration(flow, activeStep);
 
   const setStep = (next) => {
     setIsPlaying(false);
@@ -1388,7 +1477,7 @@ export default function App() {
   }, []);
 
   useEffect(() => {
-    if (!isPlaying) return undefined;
+    if (!isPlaying || narration.blocksAutoAdvance) return undefined;
     const timer = window.setInterval(() => {
       setActiveStep((current) => {
         if (current >= flow.steps.length - 1) {
@@ -1399,7 +1488,7 @@ export default function App() {
       });
     }, 1900 / speed);
     return () => window.clearInterval(timer);
-  }, [isPlaying, speed, flow.steps.length]);
+  }, [isPlaying, speed, flow.steps.length, narration.blocksAutoAdvance]);
 
   useEffect(() => {
     const onKeyDown = (event) => {
@@ -1538,6 +1627,7 @@ export default function App() {
                 speed={speed}
                 onSpeedChange={setSpeed}
               />
+              <NarrationControls flow={flow} activeStep={activeStep} narration={narration} />
             </div>
 
             <Inspector

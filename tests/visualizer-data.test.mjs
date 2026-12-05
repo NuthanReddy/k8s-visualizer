@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { components, flows, officialSources, scenarios } from "../src/data.js";
+import { buildNarrationText } from "../src/narration.js";
 
 test("flow ids and scenario ids are unique", () => {
   assert.equal(new Set(flows.map(({ id }) => id)).size, flows.length);
@@ -40,4 +41,16 @@ test("the source atlas includes the Kubernetes repository and official docs", ()
       url.startsWith("https://kubernetes.io/") || url.startsWith("https://github.com/kubernetes/"),
     ),
   );
+});
+
+test("every flow step has step-specific narration copy", () => {
+  for (const flow of flows) {
+    flow.steps.forEach((step, index) => {
+      const text = buildNarrationText(flow, index);
+      assert.ok(text.includes(`Step ${index + 1} of ${flow.steps.length}`), flow.id);
+      assert.ok(text.includes(step.title), `${flow.id}: ${step.title}`);
+      assert.ok(text.includes(step.summary), `${flow.id}: ${step.title} summary`);
+      assert.ok(text.length > 350, `${flow.id}: ${step.title} needs explanatory copy`);
+    });
+  }
 });

@@ -2,7 +2,7 @@
 
 An interactive, static learning tool for tracing Kubernetes architecture and workload lifecycles from desired state to running containers and network traffic.
 
-![Kubernetes Visualizer desktop](docs/screenshots/kubernetes-desktop.png)
+![Kubernetes Visualizer desktop with voice guide](docs/screenshots/kubernetes-voice-desktop.png)
 
 ## Explore
 
@@ -12,6 +12,8 @@ An interactive, static learning tool for tracing Kubernetes architecture and wor
 - **Service request path** — DNS, Service objects, EndpointSlices, virtual IP routing, ready endpoints, and Pod networking.
 
 Every flow includes topology and sequence views, a manifest view, step-by-step playback, a component inspector, jumpable scenarios, a searchable component atlas, and an event log. Steps link to the official Kubernetes documentation they explain.
+
+Each step also has browser-native voice narration. Audio begins only after the user selects **Play narration**; pause, resume, stop, and a readable transcript are provided. Once started, narration follows newly selected steps while cancelling the prior utterance first. Browsers without Speech Synthesis show the complete transcript as a visible fallback.
 
 ## Local development
 
@@ -61,5 +63,7 @@ The Vite base path is `/k8s-visualizer/`. The Pages workflow builds and deploys 
 
 - [Desktop trace](docs/screenshots/kubernetes-desktop.png)
 - [Mobile vertical trace](docs/screenshots/kubernetes-mobile.png)
+- [Desktop voice guide](docs/screenshots/kubernetes-voice-desktop.png)
+- [Mobile voice guide](docs/screenshots/kubernetes-voice-mobile.png)
 - [Spark reference — topology](docs/screenshots/reference-spark-topology.png)
 - [Spark reference — sequence](docs/screenshots/reference-spark-sequence.png)
